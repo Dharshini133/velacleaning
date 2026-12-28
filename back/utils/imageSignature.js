@@ -1,0 +1,14 @@
+const fs = require('fs');
+
+// Checks the real file content (magic bytes), because the file name and the mime type sent by the browser can be faked.
+function detectImageType(filePath) {
+  const fd = fs.openSync(filePath, 'r');
+  const buf = Buffer.alloc(12);
+  try { fs.readSync(fd, buf, 0, 12, 0); } finally { fs.closeSync(fd); }
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpeg';
+  if (buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
+  if (buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP') return 'webp';
+  return null;
+}
+
+module.exports = { detectImageType };
